@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "ArbPay Auto Buyer",
+  "version": "1.1",
+  "description": "Auto-clicks Buy on arbpay.me for your target trade amount instantly",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["https://arbpay.me/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://arbpay.me/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

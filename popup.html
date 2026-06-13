@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 300px; background: #0f0f1a; color: #fff; font-family: 'Segoe UI', sans-serif; }
+
+    .header {
+      background: linear-gradient(135deg, #1a1a3e, #2d2d5e);
+      padding: 16px 20px 12px;
+      border-bottom: 2px solid #f5c518;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .header-icon { width: 30px; height: 30px; background: #f5c518; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .header h1 { font-size: 14px; font-weight: 700; }
+    .header p { font-size: 10px; color: #aaa; margin-top: 1px; }
+
+    .body { padding: 16px 20px; }
+
+    .field-label { font-size: 10px; color: #aaa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+    .amount-input-wrap {
+      display: flex; align-items: center;
+      background: #1e1e30; border: 1.5px solid #333; border-radius: 10px;
+      padding: 0 12px; margin-bottom: 6px; transition: border-color 0.2s;
+    }
+    .amount-input-wrap:focus-within { border-color: #f5c518; }
+    .currency { color: #f5c518; font-weight: 700; font-size: 16px; margin-right: 6px; }
+    input[type="number"] { background: transparent; border: none; outline: none; color: #fff; font-size: 18px; font-weight: 700; width: 100%; padding: 11px 0; }
+    input[type="number"]::placeholder { color: #444; }
+    .hint { font-size: 10px; color: #555; margin-bottom: 14px; }
+
+    .field-label.mt { margin-top: 4px; }
+
+    /* Payment selector */
+    .pay-options { display: flex; gap: 8px; margin-bottom: 14px; }
+    .pay-opt {
+      flex: 1; padding: 9px 6px; border-radius: 9px; border: 1.5px solid #333;
+      background: #1e1e30; color: #aaa; font-size: 11px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .pay-opt .icon { font-size: 16px; display: block; margin-bottom: 3px; }
+    .pay-opt.selected { border-color: #f5c518; color: #f5c518; background: #25253a; }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #1e1e30; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .toggle-label { font-size: 13px; font-weight: 600; }
+    .toggle-sub { font-size: 10px; color: #888; margin-top: 2px; }
+    .toggle { position: relative; width: 46px; height: 25px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #333; border-radius: 25px; cursor: pointer; transition: background 0.3s; }
+    .slider::before { content: ''; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.3s; }
+    input:checked + .slider { background: #f5c518; }
+    input:checked + .slider::before { transform: translateX(21px); }
+
+    /* Status */
+    .status-box { background: #1e1e30; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; border-left: 3px solid #333; transition: border-color 0.3s; }
+    .status-box.active { border-color: #4caf50; }
+    .status-box.done { border-color: #f5c518; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; display: inline-block; }
+    .status-dot.on { background: #4caf50; box-shadow: 0 0 6px #4caf50; }
+    .status-dot.off { background: #666; }
+    .status-text { font-size: 12px; display: flex; align-items: center; }
+    .click-count { font-size: 20px; font-weight: 800; color: #f5c518; }
+    .click-label { font-size: 10px; color: #888; margin-top: 1px; text-align: right; }
+
+    /* Steps */
+    .steps { margin-bottom: 14px; }
+    .step { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1e1e30; font-size: 11px; color: #888; }
+    .step:last-child { border: none; }
+    .step-num { width: 18px; height: 18px; border-radius: 50%; background: #1e1e30; border: 1px solid #333; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .step.done .step-num { background: #4caf50; border-color: #4caf50; color: #000; }
+    .step.active .step-num { background: #f5c518; border-color: #f5c518; color: #000; }
+    .step.active { color: #fff; }
+
+    .save-btn { width: 100%; padding: 12px; background: #f5c518; color: #000; font-weight: 800; font-size: 13px; border: none; border-radius: 10px; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+    .save-btn:hover { opacity: 0.9; }
+    .save-btn:active { transform: scale(0.98); }
+
+    .footer { text-align: center; font-size: 10px; color: #444; padding: 8px 20px 14px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">⚡</div>
+  <div>
+    <h1>ArbPay Auto Buyer</h1>
+    <p>Grabs trade & selects payment instantly</p>
+  </div>
+</div>
+
+<div class="body">
+
+  <div class="field-label">Target Amount</div>
+  <div class="amount-input-wrap">
+    <span class="currency">₹</span>
+    <input type="number" id="targetAmount" placeholder="e.g. 1000" min="0" />
+  </div>
+  <p class="hint">Leave empty to grab ANY available trade</p>
+
+  <div class="field-label mt">Auto-select Payment</div>
+  <div class="pay-options">
+    <div class="pay-opt selected" data-val="phonepe">
+      <span class="icon">💜</span>PhonePe
+    </div>
+    <div class="pay-opt" data-val="freecharge">
+      <span class="icon">🟠</span>FreeCharge
+    </div>
+    <div class="pay-opt" data-val="supermoney">
+      <span class="icon">🔵</span>Supermoney
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <div>
+      <div class="toggle-label">Auto Buy</div>
+      <div class="toggle-sub" id="toggleSub">Currently disabled</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="toggleSwitch">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="status-box" id="statusBox">
+    <div class="status-row">
+      <div class="status-text">
+        <span class="status-dot off" id="statusDot"></span>
+        <span id="statusText">Waiting to activate…</span>
+      </div>
+      <div>
+        <div class="click-count" id="clickCount">0</div>
+        <div class="click-label">buys</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow steps -->
+  <div class="steps">
+    <div class="step" id="step1">
+      <div class="step-num">1</div>
+      <span>Watch for ₹<span id="step1amt">?</span> Buy button</span>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <span>Click Buy instantly</span>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <span>Select <span id="step3pay">PhonePe</span> payment</span>
+    </div>
+    <div class="step" id="step4">
+      <div class="step-num">4</div>
+      <span>Stop auto buyer ✅</span>
+    </div>
+  </div>
+
+  <button class="save-btn" id="saveBtn">⚡ Save & Apply</button>
+</div>
+
+<div class="footer">Active on arbpay.me only</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
